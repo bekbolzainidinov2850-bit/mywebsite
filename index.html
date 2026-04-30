@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Игра: Крокодил-Стоматолог</title>
+    <style>
+        :root {
+            --croc-color: #2d5a27;
+            --mouth-color: #7a2020;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f0f0f0;
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+        }
+
+        h1 { color: #333; margin-bottom: 10px; }
+
+        /* Контейнер головы */
+        .game-container {
+            position: relative;
+            width: 320px;
+            height: 300px;
+            cursor: pointer;
+        }
+
+        /* Верхняя челюсть */
+        .upper-jaw {
+            position: absolute;
+            top: 0;
+            width: 100%;
+            height: 150px;
+            background-color: var(--croc-color);
+            border-radius: 160px 160px 20px 20px;
+            transition: transform 0.3s ease-in;
+            z-index: 3;
+            border-bottom: 8px solid #1e3d1a;
+        }
+
+        /* Нижняя челюсть */
+        .lower-jaw {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 150px;
+            background-color: var(--croc-color);
+            border-radius: 20px 20px 160px 160px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding-top: 10px;
+            box-sizing: border-box;
+            z-index: 1;
+        }
+
+        /* Пасть внутри */
+        .mouth-inside {
+            position: absolute;
+            bottom: 20px;
+            width: 260px;
+            height: 110px;
+            background-color: var(--mouth-color);
+            border-radius: 10px 10px 120px 120px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            padding: 15px;
+            box-sizing: border-box;
+        }
+
+        /* Зубы */
+        .tooth {
+            width: 35px;
+            height: 45px;
+            background-color: white;
+            border-radius: 5px 5px 15px 15px;
+            box-shadow: inset 0 -5px #ddd;
+            transition: 0.2s;
+        }
+
+        .tooth:hover {
+            background-color: #eee;
+            transform: translateY(2px);
+        }
+
+        .tooth.hidden {
+            visibility: hidden;
+        }
+
+        /* Глаза */
+        .eye {
+            position: absolute;
+            top: -20px;
+            width: 50px;
+            height: 50px;
+            background: white;
+            border-radius: 50%;
+            border: 4px solid var(--croc-color);
+        }
+        .eye::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: black;
+            border-radius: 50%;
+            left: 15px;
+            top: 10px;
+        }
+        .eye.left { left: 50px; }
+        .eye.right { right: 50px; }
+
+        /* Состояние: Пасть закрыта */
+        .game-container.closed .upper-jaw {
+            transform: translateY(110px) rotate(2deg);
+        }
+
+        /* Кнопка сброса */
+        #reset-btn {
+            margin-top: 30px;
+            padding: 10px 25px;
+            font-size: 18px;
+            background-color: #ff4757;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        #reset-btn:hover { background-color: #ff6b81; }
+
+        .message {
+            margin-top: 15px;
+            font-weight: bold;
+            height: 24px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Крокодил-Стоматолог</h1>
+    <div class="message" id="msg">Найди больной зуб!</div>
+
+    <div class="game-container" id="game-container">
+        <div class="upper-jaw">
+            <div class="eye left"></div>
+            <div class="eye right"></div>
+        </div>
+        <div class="lower-jaw">
+            <div class="mouth-inside" id="mouth">
+                </div>
+        </div>
+    </div>
+
+    <button id="reset-btn">Начать заново</button>
+
+    <script>
+        const mouth = document.getElementById('mouth');
+        const container = document.getElementById('game-container');
+        const msg = document.getElementById('msg');
+        const resetBtn = document.getElementById('reset-btn');
+        
+        let luckyToothIndex;
+        const totalTeeth = 10;
+        let gameOver = false;
+
+        function initGame() {
+            mouth.innerHTML = '';
+            gameOver = false;
+            container.classList.remove('closed');
+            msg.innerText = "Найди больной зуб!";
+            msg.style.color = "black";
+            document.body.style.backgroundColor = "#f0f0f0";
+            
+            // Выбираем случайный зуб
+            luckyToothIndex = Math.floor(Math.random() * totalTeeth);
+
+            for (let i = 0; i < totalTeeth; i++) {
+                const tooth = document.createElement('div');
+                tooth.classList.add('tooth');
+                tooth.addEventListener('click', () => handleToothClick(i, tooth));
+                mouth.appendChild(tooth);
+            }
+        }
+
+        function handleToothClick(index, toothElement) {
+            if (gameOver || toothElement.classList.contains('hidden')) return;
+
+            if (index === luckyToothIndex) {
+                // БАЦ!
+                gameOver = true;
+                container.classList.add('closed');
+                msg.innerText = "АААМ! Ты проиграл!";
+                msg.style.color = "red";
+                document.body.style.backgroundColor = "#ffcccc";
+            } else {
+                // Повезло
+                toothElement.classList.add('hidden');
+                msg.innerText = "Пронесло...";
+            }
+        }
+
+        resetBtn.addEventListener('click', initGame);
+
+        // Запуск первой игры
+        initGame();
+    </script>
+</body>
+</html>
